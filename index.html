@@ -1,0 +1,188 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>康神表情 · 绷住挑战</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;
+  background:linear-gradient(135deg,#fce4ec 0%,#e8eaf6 50%,#fff8e1 100%);
+  display:flex;justify-content:center;align-items:center;
+  padding:20px;color:#5d4037
+}
+.container{width:100%;max-width:520px;min-height:580px}
+.card{
+  background:rgba(255,255,255,0.65);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);border-radius:24px;
+  padding:40px 28px 32px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.08);
+  border:1px solid rgba(255,255,255,0.5);text-align:center;position:relative
+}
+.gold{color:#c8a951}
+.gold-border{border-bottom:3px solid #c8a951;display:inline-block;padding-bottom:4px}
+#page-start .hero-icon{font-size:72px;margin-bottom:8px}
+#page-start h1{font-size:28px;margin-bottom:12px}
+#page-start p{color:#8d6e63;line-height:1.7;margin-bottom:28px;font-size:15px}
+.btn{
+  display:inline-block;padding:14px 48px;border-radius:50px;border:none;
+  font-size:18px;font-weight:600;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s
+}
+.btn:active{transform:scale(0.96)}
+.btn-gold{
+  background:linear-gradient(135deg,#d4af37,#c8a951);color:#fff;
+  box-shadow:0 4px 16px rgba(200,169,81,0.35)
+}
+.btn-gold:hover{box-shadow:0 6px 24px rgba(200,169,81,0.5)}
+.opt-btn{
+  display:block;width:100%;padding:14px 16px;margin-bottom:10px;
+  border:2px solid rgba(200,169,81,0.25);border-radius:14px;
+  background:rgba(255,255,255,0.5);font-size:16px;cursor:pointer;
+  transition:all 0.25s;color:#5d4037
+}
+.opt-btn:hover{border-color:#c8a951;background:rgba(200,169,81,0.08)}
+.opt-btn.selected{border-color:#c8a951;background:rgba(200,169,81,0.18);font-weight:600;transform:scale(0.97)}
+.progress-wrap{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.progress-bar{flex:1;height:8px;border-radius:10px;background:rgba(200,169,81,0.2);overflow:hidden}
+.progress-fill{height:100%;width:0%;border-radius:10px;background:linear-gradient(90deg,#d4af37,#c8a951);transition:width 0.5s ease}
+.progress-label{font-size:14px;font-weight:600;color:#c8a951;min-width:44px;text-align:right}
+.question-image{width:100%;max-height:340px;object-fit:contain;border-radius:16px;margin-bottom:18px;background:rgba(255,255,255,0.3);box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.options{margin-top:14px}
+.result-icon{font-size:80px;margin-bottom:10px}
+.result-title{font-size:26px;font-weight:700;margin-bottom:6px}
+.result-desc{color:#8d6e63;font-size:15px;line-height:1.7;margin-bottom:6px}
+.result-score{font-size:48px;font-weight:800;color:#c8a951;margin:12px 0 6px}
+.result-label{font-size:14px;color:#a1887f;margin-bottom:24px}
+.btn-restart{
+  padding:12px 36px;border-radius:50px;border:2px solid #c8a951;
+  background:transparent;color:#c8a951;font-size:15px;font-weight:600;
+  cursor:pointer;transition:all 0.25s
+}
+.btn-restart:hover{background:#c8a951;color:#fff}
+.disclaimer{
+  position:fixed;bottom:0;left:0;right:0;text-align:center;
+  padding:12px;font-size:12px;color:rgba(141,110,99,0.5);
+  background:rgba(255,255,255,0.3);backdrop-filter:blur(6px);z-index:100
+}
+.confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:50;overflow:hidden}
+.confetti-piece{position:absolute;width:28px;height:28px;font-size:22px;display:flex;align-items:center;justify-content:center;animation:confetti-fall linear forwards;opacity:0.85}
+@keyframes confetti-fall{
+  0%{transform:translateY(-40px) rotate(0deg);opacity:0.9}
+  100%{transform:translateY(calc(100vh + 40px)) rotate(720deg);opacity:0}
+}
+.page{display:none}
+.page.active{display:block}
+@media(max-width:480px){
+  .card{padding:28px 18px 24px;border-radius:20px}
+  #page-start h1{font-size:22px}
+  .question-image{max-height:260px}
+  .result-score{font-size:38px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="page-start" class="page active card">
+    <div class="hero-icon">🤣</div>
+    <h1>康神表情<br><span class="gold gold-border">你是否能绷住</span></h1>
+    <p>面对康神的表情包暴击，<br>你能忍住不笑吗？<br>每张图请诚实地选择你的反应 👇</p>
+    <button class="btn btn-gold" onclick="startQuiz()">开始挑战</button>
+  </div>
+  <div id="page-quiz" class="page card">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-label" id="progressLabel">1/13</span>
+    </div>
+    <img class="question-image" id="questionImage" src="" alt="表情包">
+    <div class="options" id="optionsContainer"></div>
+  </div>
+  <div id="page-result" class="page card">
+    <div class="result-icon" id="resultIcon">😐</div>
+    <div class="result-title gold" id="resultTitle">毫无波澜</div>
+    <div class="result-desc" id="resultDesc">心如止水，康神的表情完全破不了你的防。</div>
+    <div class="result-score" id="resultScore">13</div>
+    <div class="result-label">总分</div>
+    <button class="btn-restart" onclick="restart()">再来一次</button>
+  </div>
+</div>
+<div class="disclaimer">⚠️ 仅供娱乐参考</div>
+<script>
+const CONFIG = {
+  images: [
+    '95cd3113023c5a354c13df248c7ad4d5.jpg','b0a2497baa20cbcccfa169f96cc7d018.jpg',
+    '52ef765dea3cf78f5a60fb97d3067ba7.jpg','69ca60b966fde5e8b6a19661cd2b961f.jpg',
+    '991d9f39fc7b7877f02db1839d5d3119.jpg','7634997a3de163ef482abeb6dad4d02e.jpg',
+    'bb40093718ad5aafd7b931c192653a1e.jpg','e4e484c0341f7b2c5cb98b0878515bd8.jpg',
+    '13308e1e9b53e1a71fd55602472b5b8e.jpg','eeb6e391dea7738543c149595de7b48a.jpg',
+    '10d12bd62af72048c10acf8ba79c5a00.jpg','ffe818b7a74685aac7dd4d5838dd9595.jpg',
+    'codex-clipboard-67ece7af-4036-4ecd-a501-c09ba5ac379c.jpg'
+  ],
+  options: [
+    {text:'😐 忍住了',score:1},
+    {text:'😏 嘴角微扬',score:2},
+    {text:'😂 笑喷了',score:3}
+  ],
+  results: [
+    {min:13,max:19,icon:'😐',title:'毫无波澜',desc:'心如止水，康神的表情完全破不了你的防。你，是真正的绷王。'},
+    {min:20,max:29,icon:'😏',title:'嘴角微扬',desc:'有些表情让你偷偷笑了，但还能绷住。你是被康神逗到的凡人。'},
+    {min:30,max:39,icon:'😂',title:'彻底破功',desc:'康神的魅力你根本抵挡不住！笑就完事了，绷什么绷！'}
+  ]
+};
+const state={current:0,scores:[],finished:false};
+const $=id=>document.getElementById(id);
+const pages={start:$('page-start'),quiz:$('page-quiz'),result:$('page-result')};
+function startQuiz(){state.current=0;state.scores=[];state.finished=false;showPage('quiz');renderQuestion()}
+function renderQuestion(){
+  const idx=state.current,total=CONFIG.images.length;
+  $('progressFill').style.width=((idx)/total)*100+'%';
+  $('progressLabel').textContent=(idx+1)+'/'+total;
+  $('questionImage').src=CONFIG.images[idx];
+  $('questionImage').alt='表情包 '+(idx+1);
+  const c=$('optionsContainer');c.innerHTML='';
+  CONFIG.options.forEach((opt,oi)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';btn.textContent=opt.text;btn.dataset.index=oi;
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
+      this.classList.add('selected');
+      setTimeout(()=>{
+        state.scores.push(opt.score);
+        if(idx+1<total){state.current++;renderQuestion()}
+        else showResult();
+      },350);
+    });
+    c.appendChild(btn);
+  });
+}
+function showResult(){
+  showPage('result');
+  const total=state.scores.reduce((a,b)=>a+b,0);
+  const r=CONFIG.results.find(r=>total>=r.min&&total<=r.max)||CONFIG.results[0];
+  $('resultIcon').textContent=r.icon;
+  $('resultTitle').textContent=r.title;
+  $('resultDesc').textContent=r.desc;
+  $('resultScore').textContent=total;
+  launchConfetti();
+}
+function launchConfetti(){
+  const c=document.createElement('div');c.className='confetti-container';c.id='confettiBox';
+  document.body.appendChild(c);
+  const e=['🎉','✨','🎊','💫','⭐','🌟','🎈','🥳'];
+  for(let i=0;i<60;i++){
+    const p=document.createElement('div');p.className='confetti-piece';
+    p.textContent=e[Math.floor(Math.random()*e.length)];
+    p.style.left=Math.random()*100+'%';
+    p.style.fontSize=(16+Math.random()*18)+'px';
+    p.style.animationDuration=(2.5+Math.random()*3)+'s';
+    p.style.animationDelay=(Math.random()*2)+'s';
+    c.appendChild(p);
+  }
+  setTimeout(()=>{const el=$('confettiBox');if(el)el.remove()},6000);
+}
+function showPage(name){Object.keys(pages).forEach(k=>pages[k].classList.toggle('active',k===name))}
+function restart(){const el=$('confettiBox');if(el)el.remove();state.current=0;state.scores=[];state.finished=false;showPage('start')}
+</script>
+</body>
+</html>
